@@ -94,10 +94,9 @@
       <h2>3. Pilihan kelas</h2>
       <label>Mod kelas</label>
       <div class="chips" id="modes"></div>
-      <label>Hari pilihan <span class="opt">(boleh pilih lebih dari satu)</span></label>
+      <label>Slot kelas <span class="opt">(boleh pilih kedua-duanya)</span></label>
       <div class="chips" id="days"></div>
-      <label for="time">Masa pilihan</label>
-      <select id="time"></select>
+      <p class="opt" id="slotNote" style="margin:8px 0 0;font-size:.9rem"></p>
       <label for="notes">Catatan <span class="opt">(pilihan)</span></label>
       <textarea id="notes" maxlength="1000" placeholder="Contoh: anak lemah dalam pecahan, mahu fokus UASA."></textarea>
     </section>
@@ -137,14 +136,20 @@ const CONFIG = {
     'Kelas bermula tahun 2027',
     'Tahun 1 hingga Tahun 6',
     'Subjek: Bahasa Melayu, Bahasa Inggeris, Matematik dan Sains',
-    'Yuran dan jadual akan dimaklumkan melalui WhatsApp selepas pendaftaran',
+    'Hari bekerja (Isnin–Jumaat): 8:00–9:30 malam',
+    'Hujung minggu (Sabtu & Ahad): 10:00–11:30 pagi',
+    'Yuran akan dimaklumkan melalui WhatsApp selepas pendaftaran',
   ],
+  slotNote: 'Sekiranya ada perubahan, boleh hubungi admin.',
   levelLabel: 'Tahun pada 2027',
   levels: ['Tahun 1 (2027)', 'Tahun 2 (2027)', 'Tahun 3 (2027)', 'Tahun 4 (2027)', 'Tahun 5 (2027)', 'Tahun 6 (2027)'],
   subjects: ['Bahasa Melayu', 'Bahasa Inggeris', 'Matematik', 'Sains'],
   modes: ['Bersemuka', 'Dalam talian'],
-  days: ['Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu', 'Ahad'],
-  times: ['Petang (2–5 ptg)', 'Lewat petang (5–7 ptg)', 'Malam (8–10 mlm)', 'Fleksibel'],
+  // Slot kelas: day ≤ 20 aksara (disimpan sebagai hari), time disimpan sebagai masa pilihan.
+  slots: [
+    { day: 'Isnin–Jumaat', time: '8:00–9:30 malam' },
+    { day: 'Sabtu & Ahad', time: '10:00–11:30 pagi' },
+  ],
 };
 /* --------------------------------------------------------------------------- */
 
@@ -167,8 +172,10 @@ function chips(container, name, options, type) {
     '><span>' + esc(o) + '</span></label>').join('');
 }
 chips($('modes'), 'mode', CONFIG.modes, 'radio');
-chips($('days'), 'day', CONFIG.days, 'checkbox');
-$('time').innerHTML = CONFIG.times.map((t) => '<option>' + esc(t) + '</option>').join('');
+$('days').innerHTML = CONFIG.slots.map((s) =>
+  '<label class="chip"><input type="checkbox" name="day" value="' + esc(s.day) + '" data-time="' + esc(s.time) + '"><span>' +
+  esc(s.day) + ' · ' + esc(s.time) + '</span></label>').join('');
+$('slotNote').textContent = CONFIG.slotNote;
 
 let childSeq = 0;
 function addChild() {
@@ -210,7 +217,7 @@ function collect() {
     address: $('address').value.trim(), children,
     mode: (document.querySelector('input[name=mode]:checked') || {}).value || '',
     days: [...document.querySelectorAll('input[name=day]:checked')].map((x) => x.value),
-    time: $('time').value, notes: $('notes').value.trim(), consent: $('consent').checked, website: $('website').value,
+    time: [...document.querySelectorAll('input[name=day]:checked')].map((x) => x.dataset.time).join(' / '), notes: $('notes').value.trim(), consent: $('consent').checked, website: $('website').value,
   };
 }
 
@@ -226,6 +233,7 @@ function check(d) {
     if (!k.level) return [kids[i].querySelector('[data-f=level]').id, 'Sila pilih tahun/tingkatan anak ' + (i + 1) + '.'];
     if (!k.subjects.length) return [null, 'Sila pilih sekurang-kurangnya satu subjek untuk anak ' + (i + 1) + '.'];
   }
+  if (!d.days.length) return [null, 'Sila pilih sekurang-kurangnya satu slot kelas.'];
   if (!d.consent) return ['consent', 'Sila tandakan persetujuan sebelum menghantar.'];
   return null;
 }
