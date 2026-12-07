@@ -9,7 +9,7 @@ Data pendaftaran dihantar ke Google Sheet melalui Google Apps Script.
 
 ## Sambungkan Google Sheet
 
-1. Cipta Google Sheet baharu → Sambungan → Apps Script.
-2. Padam kod contoh, tampal `apps-script/Code.gs`, simpan.
+1. Buka script.google.com → Projek baharu (projek sendiri, bukan dari Sheet).
+2. Padam kod contoh, tampal `apps-script/Code.gs`, simpan, kemudian jalankan fungsi `setup` sekali (ia mencipta Google Sheet "Pendaftaran Home Tutor").
 3. Deploy → New deployment → Web app → Execute as: Me → Who has access: Anyone → Deploy → benarkan akses.
 4. Salin URL Web app (berakhir `/exec`) dan masukkan dalam `CONFIG.appsScriptUrl`, kemudian deploy semula laman.

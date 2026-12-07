@@ -1,13 +1,16 @@
 /**
- * Home Tutor — penerima borang pendaftaran (Google Apps Script).
- * Tampal fail ini dalam Google Sheet: Sambungan (Extensions) → Apps Script.
- * Deploy → New deployment → Web app → Execute as: Me, Who has access: Anyone.
- * Salin URL Web app (berakhir dengan /exec) dan beri kepada Claude.
+ * Home Tutor — penerima borang pendaftaran (projek Google Apps Script sendiri).
+ * 1. script.google.com → Projek baharu → tampal fail ini → Simpan.
+ * 2. Pilih fungsi "setup" di atas → Jalankan (Run) → benarkan akses. Google Sheet
+ *    "Pendaftaran Home Tutor" dicipta dalam Google Drive anda; pautannya ada dalam Log pelaksanaan.
+ * 3. Deploy → New deployment → Web app → Execute as: Me, Who has access: Anyone.
+ *    Salin URL Web app (berakhir dengan /exec) dan beri kepada Claude.
  *
  * Setiap anak yang didaftarkan menjadi satu baris dalam tab "Pendaftaran".
  */
 
 const SHEET_NAME = 'Pendaftaran';
+const SPREADSHEET_TITLE = 'Pendaftaran Home Tutor';
 // Pilihan: e-mel untuk notifikasi setiap pendaftaran baharu (kosongkan jika tidak mahu).
 const NOTIFY_EMAIL = '';
 
@@ -67,8 +70,26 @@ function doPost(e) {
   }
 }
 
+/** Jalankan sekali dari editor: cipta Google Sheet dan tunjukkan pautannya. */
+function setup() {
+  const ss = spreadsheet_();
+  sheet_();
+  Logger.log('Google Sheet pendaftaran: ' + ss.getUrl());
+}
+
+// The registrations spreadsheet: created on first use, its id kept in the script's properties.
+function spreadsheet_() {
+  const props = PropertiesService.getScriptProperties();
+  const id = props.getProperty('SPREADSHEET_ID');
+  if (id) return SpreadsheetApp.openById(id);
+  const ss = SpreadsheetApp.create(SPREADSHEET_TITLE);
+  ss.getSheets()[0].setName(SHEET_NAME);
+  props.setProperty('SPREADSHEET_ID', ss.getId());
+  return ss;
+}
+
 function sheet_() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = spreadsheet_();
   let sh = ss.getSheetByName(SHEET_NAME);
   if (!sh) sh = ss.insertSheet(SHEET_NAME);
   if (sh.getLastRow() === 0) {
