@@ -1,0 +1,87 @@
+// Application error codes raised by the database as `EDV_<CODE>` and passed through
+// the Worker unchanged. User-facing text lives in the web app's i18n files.
+
+export const EDV_ERROR_STATUS = {
+  AUTH_REQUIRED: 401,
+  SESSION_INVALID: 401,
+  FORBIDDEN: 403,
+  ACCOUNT_PENDING: 403,
+  ACCOUNT_SUSPENDED: 403,
+  PLAN_FEATURE_LOCKED: 403,
+  PLAN_GAME_LOCKED: 403,
+  NOT_FOUND: 404,
+  ACTIVITY_NOT_FOUND: 404,
+  ITEM_NOT_FOUND: 404,
+  ACTIVITY_CLOSED: 410,
+  ACTIVITY_FULL: 409,
+  NO_ATTEMPTS_LEFT: 409,
+  ATTEMPT_COMPLETED: 409,
+  ITEM_DONE: 409,
+  HINT_UNAVAILABLE: 409,
+  HINTS_DISABLED: 409,
+  SNAPSHOT_IMMUTABLE: 409,
+  STALE: 409,
+  LIMIT_QUESTION_SETS: 402,
+  LIMIT_QUESTIONS_PER_SET: 402,
+  LIMIT_OPEN_ACTIVITIES: 402,
+  LIMIT_DOCUMENTS_PER_MONTH: 402,
+  LIMIT_CLASSES: 402,
+  LIMIT_STUDENTS: 402,
+  LIMIT_STANDARDS: 402,
+  LIMIT_IMAGES: 400,
+  PBD_INCOMPLETE: 400,
+  CODE_INVALID: 400,
+  NICKNAME_INVALID: 400,
+  NICKNAME_PERSONAL: 400,
+  CLASS_INVALID: 400,
+  CLASS_NOT_ALLOWED: 400,
+  INVALID_OPTION: 400,
+  CONFIDENCE_REQUIRED: 400,
+  INVALID_INPUT: 400,
+  INVALID_SETTINGS: 400,
+  INVALID_CLOSES_AT: 400,
+  TITLE_REQUIRED: 400,
+  QUESTION_STEM_REQUIRED: 400,
+  QUESTION_OPTIONS_INVALID: 400,
+  QUESTION_OPEN_INVALID: 400,
+  ANSWER_REQUIRED: 400,
+  ANSWER_TOO_LONG: 400,
+  QUESTION_HINTS_INVALID: 400,
+  SET_EMPTY: 400,
+  GAME_UNAVAILABLE: 400,
+  GAME_OPTIONS_LIMIT: 400,
+  CANNOT_CHANGE_SELF: 400,
+  PAYMENT_DISABLED: 409,
+  PAYMENT_PENDING_EXISTS: 409,
+  PAYMENT_ALREADY_DECIDED: 409,
+  RECEIPT_INVALID: 400,
+  TRIAL_USED: 409,
+  TRIAL_UNAVAILABLE: 400,
+  AI_QUOTA_EXCEEDED: 402,
+  AI_NOT_CONFIGURED: 503,
+  AI_UNAVAILABLE: 503,
+  AI_INVALID_OUTPUT: 502,
+  AI_BLOCKED: 422,
+  RATE_LIMITED: 429,
+  PAYLOAD_TOO_LARGE: 413,
+  UPSTREAM_UNAVAILABLE: 503,
+  INTERNAL: 500,
+} as const;
+
+export type EdvErrorCode = keyof typeof EDV_ERROR_STATUS;
+
+export interface EdvErrorBody { error: { code: EdvErrorCode; detail?: string } }
+
+/** Extract an EDV code from a database / PostgREST error message. */
+export function parseEdvCode(message: string | undefined | null): EdvErrorCode | null {
+  const m = /EDV_([A-Z_]+)/.exec(message ?? '');
+  if (!m) return null;
+  const code = m[1] as EdvErrorCode;
+  return code in EDV_ERROR_STATUS ? code : null;
+}
+
+export class EdvError extends Error {
+  constructor(public code: EdvErrorCode, public detail?: string, public status: number = EDV_ERROR_STATUS[code]) {
+    super(`EDV_${code}`);
+  }
+}

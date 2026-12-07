@@ -1,0 +1,1 @@
+import{a as e,l as t,o as n}from"./loader-circle-CDjfyrmw.js";import{M as r,m as i}from"./index-Cd0YDvxb.js";import{t as a}from"./auth-ClocTQ0g.js";var o=t(n(),1),s=e();function c(){return(0,s.jsx)(a,{children:(0,s.jsx)(o.Suspense,{fallback:(0,s.jsx)(i,{}),children:(0,s.jsx)(r,{})})})}export{c as default};
