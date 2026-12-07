@@ -17,6 +17,8 @@
   .wrap { max-width: 640px; margin: 0 auto; }
   header h1 { margin: 6px 0 6px; font-size: 1.6rem; line-height: 1.2; }
   header p { margin: 0; color: #d6e2f0; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .admin-link { color: #fff; text-decoration: none; font-weight: 600; font-size: .9rem; border: 1px solid rgba(255,255,255,.45); border-radius: 999px; padding: 8px 14px; min-height: 40px; display: inline-flex; align-items: center; }
   .eyebrow { font-size: .75rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #ffd2c7; }
   main { margin-top: -36px; padding: 0 16px 40px; }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; margin-bottom: 14px; box-shadow: 0 2px 10px rgba(20, 33, 61, .05); }
@@ -55,7 +57,7 @@
 <body>
 <header>
   <div class="wrap">
-    <div class="eyebrow" id="tagline"></div>
+    <div class="top"><div class="eyebrow" id="tagline"></div><a class="admin-link" href="/admin/">Admin</a></div>
     <h1 id="title"></h1>
     <p id="lead"></p>
   </div>
@@ -78,7 +80,7 @@
       <input type="tel" id="phone" autocomplete="tel" inputmode="tel" placeholder="Contoh: 012-345 6789" maxlength="20" required>
       <label for="email">E-mel <span class="opt">(pilihan)</span></label>
       <input type="email" id="email" autocomplete="email" maxlength="120">
-      <label for="address">Alamat / kawasan rumah</label>
+      <label for="address">Alamat</label>
       <textarea id="address" maxlength="300" placeholder="Contoh: Taman Melati, Kuala Lumpur" required></textarea>
     </section>
 
@@ -125,21 +127,22 @@
    --------------------------------------------------------------------------- */
 const CONFIG = {
   name: 'Home Tutor',                              // nama tuisyen
-  tagline: 'Tuisyen di rumah anda',
-  lead: 'Guru datang ke rumah. Kelas kecil, fokus pada keperluan anak anda.',
+  tagline: 'Pendaftaran sesi 2027',
+  lead: '',
   whatsapp: '',                                    // contoh: '60123456789' (tanpa + atau sengkang)
   // Diisi semasa deploy (scripts/build.sh). Kunci "publishable" ini memang awam; data dilindungi oleh Supabase.
   supabaseUrl: '__SUPABASE_URL__',
   supabaseKey: '__SUPABASE_PUBLISHABLE_KEY__',
   info: [
-    'Prasekolah hingga Tingkatan 5',
-    'Kelas bersemuka di rumah atau dalam talian',
+    'Kelas bermula tahun 2027',
+    'Tahun 1 hingga Tahun 6',
+    'Subjek: Bahasa Melayu, Bahasa Inggeris, Matematik dan Sains',
     'Yuran dan jadual akan dimaklumkan melalui WhatsApp selepas pendaftaran',
   ],
-  levels: ['Prasekolah', 'Tahun 1', 'Tahun 2', 'Tahun 3', 'Tahun 4', 'Tahun 5', 'Tahun 6',
-    'Tingkatan 1', 'Tingkatan 2', 'Tingkatan 3', 'Tingkatan 4', 'Tingkatan 5'],
-  subjects: ['Bahasa Melayu', 'Bahasa Inggeris', 'Matematik', 'Sains', 'Membaca (3M)', 'Jawi', 'Sejarah'],
-  modes: ['Bersemuka di rumah', 'Dalam talian'],
+  levelLabel: 'Tahun pada 2027',
+  levels: ['Tahun 1 (2027)', 'Tahun 2 (2027)', 'Tahun 3 (2027)', 'Tahun 4 (2027)', 'Tahun 5 (2027)', 'Tahun 6 (2027)'],
+  subjects: ['Bahasa Melayu', 'Bahasa Inggeris', 'Matematik', 'Sains'],
+  modes: ['Bersemuka', 'Dalam talian'],
   days: ['Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu', 'Ahad'],
   times: ['Petang (2–5 ptg)', 'Lewat petang (5–7 ptg)', 'Malam (8–10 mlm)', 'Fleksibel'],
 };
@@ -151,6 +154,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 $('tagline').textContent = CONFIG.tagline;
 $('title').textContent = 'Pendaftaran ' + CONFIG.name;
 $('lead').textContent = CONFIG.lead;
+$('lead').hidden = !CONFIG.lead;
 document.title = 'Pendaftaran ' + CONFIG.name;
 $('info').innerHTML = CONFIG.info.map((x) => '<li>' + esc(x) + '</li>').join('');
 $('consentText').textContent = 'Saya bersetuju maklumat ini digunakan oleh ' + CONFIG.name +
@@ -174,7 +178,7 @@ function addChild() {
   el.innerHTML =
     '<div class="child-head"><span>Anak</span><button type="button" class="link danger" data-remove>Buang</button></div>' +
     '<label for="cn' + n + '">Nama anak</label><input type="text" id="cn' + n + '" data-f="name" maxlength="100">' +
-    '<label for="cl' + n + '">Tahun / Tingkatan</label><select id="cl' + n + '" data-f="level"><option value="">Pilih…</option>' +
+    '<label for="cl' + n + '">' + esc(CONFIG.levelLabel) + '</label><select id="cl' + n + '" data-f="level"><option value="">Pilih…</option>' +
     CONFIG.levels.map((l) => '<option>' + esc(l) + '</option>').join('') + '</select>' +
     '<label for="cs' + n + '">Sekolah <span class="opt">(pilihan)</span></label><input type="text" id="cs' + n + '" data-f="school" maxlength="120">' +
     '<label>Subjek</label><div class="chips" data-subjects></div>';
@@ -214,7 +218,7 @@ function check(d) {
   if (!d.parent_name) return ['parent_name', 'Sila isi nama ibu/bapa.'];
   if (d.phone.replace(/\D/g, '').length < 9) return ['phone', 'Sila isi nombor telefon yang sah.'];
   if (d.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)) return ['email', 'Format e-mel tidak sah.'];
-  if (!d.address) return ['address', 'Sila isi alamat atau kawasan rumah.'];
+  if (!d.address) return ['address', 'Sila isi alamat.'];
   const kids = [...$('children').children];
   for (let i = 0; i < d.children.length; i++) {
     const k = d.children[i];
