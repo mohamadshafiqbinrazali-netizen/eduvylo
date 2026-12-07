@@ -128,7 +128,9 @@ const CONFIG = {
   tagline: 'Tuisyen di rumah anda',
   lead: 'Guru datang ke rumah. Kelas kecil, fokus pada keperluan anak anda.',
   whatsapp: '',                                    // contoh: '60123456789' (tanpa + atau sengkang)
-  appsScriptUrl: '',                               // URL Web App Apps Script (berakhir dengan /exec)
+  // Diisi semasa deploy (scripts/build.sh). Kunci "publishable" ini memang awam; data dilindungi oleh Supabase.
+  supabaseUrl: '__SUPABASE_URL__',
+  supabaseKey: '__SUPABASE_PUBLISHABLE_KEY__',
   info: [
     'Prasekolah hingga Tingkatan 5',
     'Kelas bersemuka di rumah atau dalam talian',
@@ -239,17 +241,27 @@ $('form').addEventListener('submit', async (e) => {
   const d = collect();
   const bad = check(d);
   if (bad) return showError(bad[1], bad[0]);
-  if (!CONFIG.appsScriptUrl) return showError('Borang belum disambungkan ke Google Sheet. Sila hubungi kami melalui WhatsApp.');
+  if (d.website) return done('OK', d);                       // bot trap: pretend it worked
   sending = true;
   $('submit').disabled = true;
   $('submit').textContent = 'Menghantar…';
   try {
-    const res = await fetch(CONFIG.appsScriptUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(d) });
-    const out = await res.json();
-    if (!out.ok) throw new Error(out.error || 'FAILED');
-    done(out.id, d);
+    const { website: _w, ...payload } = d;
+    const res = await fetch(CONFIG.supabaseUrl + '/rest/v1/rpc/hometutor_register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: CONFIG.supabaseKey },
+      body: JSON.stringify({ p: payload }),
+    });
+    const out = await res.json().catch(() => null);
+    if (!res.ok) throw new Error((out && out.message) || 'FAILED');
+    done(out, d);
   } catch (err) {
-    showError('Pendaftaran tidak dapat dihantar. Semak sambungan internet dan cuba lagi.');
+    const msg = {
+      HT_LIMIT: 'Nombor telefon ini sudah mendaftar beberapa kali hari ini. Sila hubungi kami melalui WhatsApp.',
+      HT_PHONE: 'Sila isi nombor telefon yang sah.',
+      HT_CHILD: 'Sila lengkapkan nama, tahun dan subjek setiap anak.',
+    }[err.message];
+    showError(msg || 'Pendaftaran tidak dapat dihantar. Semak sambungan internet dan cuba lagi.');
   } finally {
     sending = false;
     $('submit').disabled = false;
@@ -266,7 +278,7 @@ function done(id, d) {
   if (CONFIG.whatsapp) {
     const msg = 'Salam, saya ' + d.parent_name + ' (rujukan ' + id + '). Saya telah mendaftar untuk ' +
       d.children.map((k) => k.name + ' (' + k.level + ')').join(', ') + '.';
-    $('wa').href = 'https://wa.me/' + CONFIG.whatsapp.replace(/\D/g, '') + '?text=' + encodeURIComponent(msg);
+    $('wa').href = 'https://wa.me/' + CONFIG.whatsapp.replace(/\D/g, '').replace(/^0/, '60') + '?text=' + encodeURIComponent(msg);
   } else {
     $('wa').hidden = true;
   }
