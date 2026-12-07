@@ -23,6 +23,9 @@
   .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 16px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; color: var(--brand); font: inherit; font-weight: 700; cursor: pointer; text-decoration: none; white-space: nowrap; }
   .btn.primary { background: var(--accent); border-color: var(--accent); color: #1f1300; }
   .btn.ghost { background: transparent; border-color: rgba(255,255,255,.4); color: #fff; }
+  .btn.danger { color: var(--bad); border-color: rgba(185, 28, 28, .35); background: #fff; }
+  .btn.small { min-height: 36px; padding: 4px 12px; font-size: .88rem; }
+  .kids li.kid { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
   .btn[disabled] { opacity: .6; }
   .err { background: var(--badbg); color: var(--bad); border-radius: 10px; padding: 10px 12px; font-weight: 600; margin: 10px 0; }
   .tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
@@ -158,12 +161,14 @@ function render() {
       '<div class="muted">' + esc(r.address) + '</div>' +
       '<div class="muted">' + esc([r.mode, r.days.join(', '), r.time_pref].filter(Boolean).join(' · ')) + '</div>' +
       '</div>' +
-      '<ul class="kids">' + r.children.map((k) => '<li><b>' + esc(k.name) + '</b> — ' + esc(k.level) + (k.school ? ' · ' + esc(k.school) : '') +
-        '<br><span class="muted">' + esc(k.subjects.join(', ')) + '</span></li>').join('') + '</ul>' +
+      '<ul class="kids">' + r.children.map((k, i) => '<li class="kid"><div><b>' + esc(k.name) + '</b> — ' + esc(k.level) + (k.school ? ' · ' + esc(k.school) : '') +
+        '<br><span class="muted">' + esc(k.subjects.join(', ')) + '</span></div>' +
+        '<button class="btn danger small" data-del-child="' + i + '" aria-label="Padam ' + esc(k.name) + '">Padam</button></li>').join('') + '</ul>' +
       (r.notes ? '<p class="muted" style="margin:8px 0 0"><b>Catatan ibu bapa:</b> ' + esc(r.notes) + '</p>' : '') +
       '<label for="n-' + r.id + '">Nota admin</label><textarea id="n-' + r.id + '" maxlength="1000" data-note>' + esc(r.admin_note) + '</textarea>' +
       '<div class="row"><select aria-label="Status" data-status>' + Object.entries(STATUS).map(([k, v]) => '<option value="' + k + '"' + (k === r.status ? ' selected' : '') + '>' + v + '</option>').join('') + '</select>' +
-      '<button class="btn primary" data-save>Simpan</button><span class="muted" data-msg role="status"></span></div>' +
+      '<button class="btn primary" data-save>Simpan</button><span class="muted" data-msg role="status"></span>' +
+      '<button class="btn danger" data-del-reg style="margin-left:auto">Padam pendaftaran</button></div>' +
       '</article>';
   }).join('');
 }
@@ -177,6 +182,40 @@ function waNumber(phone) {
 $('tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-f]'); if (b) { filter = b.dataset.f; render(); } });
 $('q').addEventListener('input', render);
 $('refresh').addEventListener('click', load);
+// Delete one student, or the whole registration (after confirmation; cannot be undone).
+$('list').addEventListener('click', async (e) => {
+  const btn = e.target.closest('[data-del-child], [data-del-reg]');
+  if (!btn) return;
+  const card = btn.closest('[data-id]');
+  const r = rows.find((x) => x.id === card.dataset.id);
+  const i = btn.hasAttribute('data-del-child') ? Number(btn.dataset.delChild) : null;
+  const kid = i === null ? null : r.children[i];
+  const ask = i === null
+    ? 'Padam seluruh pendaftaran ' + r.ref + ' (' + r.children.map((k) => k.name).join(', ') + ')? Tindakan ini tidak boleh dibatalkan.'
+    : r.children.length === 1
+      ? 'Padam ' + kid.name + '? Ini satu-satunya anak dalam pendaftaran ' + r.ref + ', jadi seluruh pendaftaran akan dipadam. Tindakan ini tidak boleh dibatalkan.'
+      : 'Padam ' + kid.name + ' daripada pendaftaran ' + r.ref + '? Tindakan ini tidak boleh dibatalkan.';
+  if (!window.confirm(ask)) return;
+  const msg = card.querySelector('[data-msg]');
+  card.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+  msg.textContent = 'Memadam…';
+  try {
+    const out = await api('rpc/hometutor_remove', {
+      method: 'POST', body: JSON.stringify({ p_id: r.id, p_child: i, p_child_name: kid ? kid.name : null }),
+    });
+    rows = out.deleted ? rows.filter((x) => x.id !== r.id) : rows.map((x) => (x.id === r.id ? { ...x, children: out.children } : x));
+    render();
+  } catch (err) {
+    if (err.message === 'LOGIN') return showLogin();
+    if (err.message === 'HT_STALE' || err.message === 'HT_NOT_FOUND') {
+      window.alert('Senarai ini sudah berubah. Senarai akan dimuat semula; sila cuba lagi.');
+      return load();
+    }
+    msg.textContent = 'Tidak dapat dipadam. Cuba lagi.';
+    card.querySelectorAll('button').forEach((b) => { b.disabled = false; });
+  }
+});
+
 $('list').addEventListener('click', async (e) => {
   const btn = e.target.closest('[data-save]');
   if (!btn) return;
