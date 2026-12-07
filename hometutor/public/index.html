@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pendaftaran Home Tutor</title>
+<meta name="description" content="Daftar anak anda untuk kelas tuisyen di rumah.">
+<meta name="theme-color" content="#14365c">
+<style>
+  :root {
+    --bg: #f5f7fa; --card: #fff; --ink: #14213d; --ink2: #475569; --ink3: #64748b; --line: #e2e8f0;
+    --brand: #14365c; --brand2: #1f4e85; --accent: #f97352; --ok: #15803d; --okbg: #dcfce7; --bad: #b91c1c; --badbg: #fee2e2;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { background: var(--brand); color: #fff; padding: 28px 16px 56px; }
+  .wrap { max-width: 640px; margin: 0 auto; }
+  header h1 { margin: 6px 0 6px; font-size: 1.6rem; line-height: 1.2; }
+  header p { margin: 0; color: #d6e2f0; }
+  .eyebrow { font-size: .75rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #ffd2c7; }
+  main { margin-top: -36px; padding: 0 16px 40px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; margin-bottom: 14px; box-shadow: 0 2px 10px rgba(20, 33, 61, .05); }
+  h2 { font-size: 1.05rem; margin: 0 0 12px; }
+  label { display: block; font-weight: 600; font-size: .92rem; margin: 12px 0 4px; }
+  .opt { font-weight: 400; color: var(--ink3); }
+  input[type=text], input[type=tel], input[type=email], select, textarea {
+    width: 100%; font: inherit; font-size: 16px; padding: 11px 12px; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; color: var(--ink);
+  }
+  input:focus, select:focus, textarea:focus { outline: 3px solid rgba(31, 78, 133, .25); border-color: var(--brand2); }
+  textarea { min-height: 84px; resize: vertical; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip input { position: absolute; opacity: 0; pointer-events: none; }
+  .chip span { display: inline-flex; align-items: center; min-height: 40px; padding: 6px 14px; border: 1px solid #cbd5e1; border-radius: 999px; font-size: .92rem; cursor: pointer; background: #fff; }
+  .chip input:checked + span { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .chip input:focus-visible + span { outline: 3px solid rgba(31, 78, 133, .35); }
+  .child { border: 1px dashed #cbd5e1; border-radius: 12px; padding: 12px; margin-top: 12px; }
+  .child-head { display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
+  .link { background: none; border: 0; color: var(--brand2); font: inherit; font-weight: 600; padding: 8px 0; cursor: pointer; min-height: 44px; }
+  .link.danger { color: var(--bad); }
+  .btn { width: 100%; min-height: 52px; border: 0; border-radius: 12px; background: var(--accent); color: #1f1300; font: inherit; font-weight: 700; font-size: 1.05rem; cursor: pointer; }
+  .btn[disabled] { opacity: .6; cursor: wait; }
+  .btn.secondary { background: #fff; color: var(--brand); border: 1px solid #cbd5e1; margin-top: 10px; }
+  .consent { display: flex; gap: 10px; align-items: flex-start; font-size: .9rem; color: var(--ink2); margin: 4px 0 14px; }
+  .consent input { width: 20px; height: 20px; margin-top: 2px; flex-shrink: 0; }
+  .err { background: var(--badbg); color: var(--bad); border-radius: 10px; padding: 10px 12px; font-weight: 600; margin-bottom: 12px; }
+  .done { text-align: center; }
+  .done .ref { font-size: 1.6rem; font-weight: 800; letter-spacing: .06em; color: var(--brand); margin: 6px 0 12px; }
+  .badge { display: inline-block; background: var(--okbg); color: var(--ok); border-radius: 999px; padding: 4px 12px; font-weight: 700; font-size: .85rem; }
+  .info li { margin: 4px 0; color: var(--ink2); }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  footer { text-align: center; font-size: .8rem; color: var(--ink3); padding: 8px 16px 28px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="eyebrow" id="tagline"></div>
+    <h1 id="title"></h1>
+    <p id="lead"></p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="card" id="about">
+    <h2>Tentang kelas</h2>
+    <ul class="info" id="info"></ul>
+  </section>
+
+  <form id="form" novalidate>
+    <div class="err" id="error" role="alert" hidden></div>
+
+    <section class="card">
+      <h2>1. Maklumat ibu / bapa</h2>
+      <label for="parent_name">Nama penuh</label>
+      <input type="text" id="parent_name" autocomplete="name" maxlength="100" required>
+      <label for="phone">No. telefon (WhatsApp)</label>
+      <input type="tel" id="phone" autocomplete="tel" inputmode="tel" placeholder="Contoh: 012-345 6789" maxlength="20" required>
+      <label for="email">E-mel <span class="opt">(pilihan)</span></label>
+      <input type="email" id="email" autocomplete="email" maxlength="120">
+      <label for="address">Alamat / kawasan rumah</label>
+      <textarea id="address" maxlength="300" placeholder="Contoh: Taman Melati, Kuala Lumpur" required></textarea>
+    </section>
+
+    <section class="card">
+      <h2>2. Maklumat anak</h2>
+      <div id="children"></div>
+      <button type="button" class="link" id="addChild">+ Tambah anak</button>
+    </section>
+
+    <section class="card">
+      <h2>3. Pilihan kelas</h2>
+      <label>Mod kelas</label>
+      <div class="chips" id="modes"></div>
+      <label>Hari pilihan <span class="opt">(boleh pilih lebih dari satu)</span></label>
+      <div class="chips" id="days"></div>
+      <label for="time">Masa pilihan</label>
+      <select id="time"></select>
+      <label for="notes">Catatan <span class="opt">(pilihan)</span></label>
+      <textarea id="notes" maxlength="1000" placeholder="Contoh: anak lemah dalam pecahan, mahu fokus UASA."></textarea>
+    </section>
+
+    <section class="card">
+      <div class="hp" aria-hidden="true"><label for="website">Laman web</label><input type="text" id="website" tabindex="-1" autocomplete="off"></div>
+      <label class="consent"><input type="checkbox" id="consent"> <span id="consentText"></span></label>
+      <button type="submit" class="btn" id="submit">Hantar Pendaftaran</button>
+    </section>
+  </form>
+
+  <section class="card done" id="done" hidden>
+    <span class="badge">Pendaftaran diterima</span>
+    <p>No. rujukan anda:</p>
+    <div class="ref" id="ref"></div>
+    <p id="doneText"></p>
+    <a class="btn" id="wa" style="display:flex;align-items:center;justify-content:center;text-decoration:none" target="_blank" rel="noopener">Hubungi kami di WhatsApp</a>
+    <button type="button" class="btn secondary" id="again">Daftar anak lain</button>
+  </section>
+</main>
+
+<footer id="footer"></footer>
+
+<script>
+/* ---------------------------------------------------------------------------
+   TETAPAN — tukar di sini sahaja.
+   --------------------------------------------------------------------------- */
+const CONFIG = {
+  name: 'Home Tutor',                              // nama tuisyen
+  tagline: 'Tuisyen di rumah anda',
+  lead: 'Guru datang ke rumah. Kelas kecil, fokus pada keperluan anak anda.',
+  whatsapp: '',                                    // contoh: '60123456789' (tanpa + atau sengkang)
+  appsScriptUrl: '',                               // URL Web App Apps Script (berakhir dengan /exec)
+  info: [
+    'Prasekolah hingga Tingkatan 5',
+    'Kelas bersemuka di rumah atau dalam talian',
+    'Yuran dan jadual akan dimaklumkan melalui WhatsApp selepas pendaftaran',
+  ],
+  levels: ['Prasekolah', 'Tahun 1', 'Tahun 2', 'Tahun 3', 'Tahun 4', 'Tahun 5', 'Tahun 6',
+    'Tingkatan 1', 'Tingkatan 2', 'Tingkatan 3', 'Tingkatan 4', 'Tingkatan 5'],
+  subjects: ['Bahasa Melayu', 'Bahasa Inggeris', 'Matematik', 'Sains', 'Membaca (3M)', 'Jawi', 'Sejarah'],
+  modes: ['Bersemuka di rumah', 'Dalam talian'],
+  days: ['Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu', 'Ahad'],
+  times: ['Petang (2–5 ptg)', 'Lewat petang (5–7 ptg)', 'Malam (8–10 mlm)', 'Fleksibel'],
+};
+/* --------------------------------------------------------------------------- */
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+$('tagline').textContent = CONFIG.tagline;
+$('title').textContent = 'Pendaftaran ' + CONFIG.name;
+$('lead').textContent = CONFIG.lead;
+document.title = 'Pendaftaran ' + CONFIG.name;
+$('info').innerHTML = CONFIG.info.map((x) => '<li>' + esc(x) + '</li>').join('');
+$('consentText').textContent = 'Saya bersetuju maklumat ini digunakan oleh ' + CONFIG.name +
+  ' untuk menguruskan pendaftaran dan menghubungi saya. Maklumat tidak akan dikongsi dengan pihak lain.';
+$('footer').textContent = '© ' + new Date().getFullYear() + ' ' + CONFIG.name;
+
+function chips(container, name, options, type) {
+  container.innerHTML = options.map((o, i) =>
+    '<label class="chip"><input type="' + type + '" name="' + name + '" value="' + esc(o) + '"' + (type === 'radio' && i === 0 ? ' checked' : '') +
+    '><span>' + esc(o) + '</span></label>').join('');
+}
+chips($('modes'), 'mode', CONFIG.modes, 'radio');
+chips($('days'), 'day', CONFIG.days, 'checkbox');
+$('time').innerHTML = CONFIG.times.map((t) => '<option>' + esc(t) + '</option>').join('');
+
+let childSeq = 0;
+function addChild() {
+  const n = ++childSeq;
+  const el = document.createElement('div');
+  el.className = 'child';
+  el.innerHTML =
+    '<div class="child-head"><span>Anak</span><button type="button" class="link danger" data-remove>Buang</button></div>' +
+    '<label for="cn' + n + '">Nama anak</label><input type="text" id="cn' + n + '" data-f="name" maxlength="100">' +
+    '<label for="cl' + n + '">Tahun / Tingkatan</label><select id="cl' + n + '" data-f="level"><option value="">Pilih…</option>' +
+    CONFIG.levels.map((l) => '<option>' + esc(l) + '</option>').join('') + '</select>' +
+    '<label for="cs' + n + '">Sekolah <span class="opt">(pilihan)</span></label><input type="text" id="cs' + n + '" data-f="school" maxlength="120">' +
+    '<label>Subjek</label><div class="chips" data-subjects></div>';
+  chips(el.querySelector('[data-subjects]'), 'sub' + n, CONFIG.subjects, 'checkbox');
+  el.querySelector('[data-remove]').addEventListener('click', () => { el.remove(); renumber(); });
+  $('children').appendChild(el);
+  renumber();
+}
+function renumber() {
+  const list = [...$('children').children];
+  list.forEach((c, i) => {
+    c.querySelector('.child-head span').textContent = 'Anak ' + (i + 1);
+    c.querySelector('[data-remove]').hidden = list.length === 1;
+  });
+  $('addChild').hidden = list.length >= 6;
+}
+$('addChild').addEventListener('click', addChild);
+addChild();
+
+function collect() {
+  const children = [...$('children').children].map((c) => ({
+    name: c.querySelector('[data-f=name]').value.trim(),
+    level: c.querySelector('[data-f=level]').value,
+    school: c.querySelector('[data-f=school]').value.trim(),
+    subjects: [...c.querySelectorAll('[data-subjects] input:checked')].map((x) => x.value),
+  }));
+  return {
+    parent_name: $('parent_name').value.trim(), phone: $('phone').value.trim(), email: $('email').value.trim(),
+    address: $('address').value.trim(), children,
+    mode: (document.querySelector('input[name=mode]:checked') || {}).value || '',
+    days: [...document.querySelectorAll('input[name=day]:checked')].map((x) => x.value),
+    time: $('time').value, notes: $('notes').value.trim(), consent: $('consent').checked, website: $('website').value,
+  };
+}
+
+function check(d) {
+  if (!d.parent_name) return ['parent_name', 'Sila isi nama ibu/bapa.'];
+  if (d.phone.replace(/\D/g, '').length < 9) return ['phone', 'Sila isi nombor telefon yang sah.'];
+  if (d.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)) return ['email', 'Format e-mel tidak sah.'];
+  if (!d.address) return ['address', 'Sila isi alamat atau kawasan rumah.'];
+  const kids = [...$('children').children];
+  for (let i = 0; i < d.children.length; i++) {
+    const k = d.children[i];
+    if (!k.name) return [kids[i].querySelector('[data-f=name]').id, 'Sila isi nama anak ' + (i + 1) + '.'];
+    if (!k.level) return [kids[i].querySelector('[data-f=level]').id, 'Sila pilih tahun/tingkatan anak ' + (i + 1) + '.'];
+    if (!k.subjects.length) return [null, 'Sila pilih sekurang-kurangnya satu subjek untuk anak ' + (i + 1) + '.'];
+  }
+  if (!d.consent) return ['consent', 'Sila tandakan persetujuan sebelum menghantar.'];
+  return null;
+}
+
+function showError(msg, focusId) {
+  $('error').textContent = msg;
+  $('error').hidden = false;
+  if (focusId) $(focusId).focus();
+  else $('error').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+let sending = false;
+$('form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (sending) return;
+  $('error').hidden = true;
+  const d = collect();
+  const bad = check(d);
+  if (bad) return showError(bad[1], bad[0]);
+  if (!CONFIG.appsScriptUrl) return showError('Borang belum disambungkan ke Google Sheet. Sila hubungi kami melalui WhatsApp.');
+  sending = true;
+  $('submit').disabled = true;
+  $('submit').textContent = 'Menghantar…';
+  try {
+    const res = await fetch(CONFIG.appsScriptUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(d) });
+    const out = await res.json();
+    if (!out.ok) throw new Error(out.error || 'FAILED');
+    done(out.id, d);
+  } catch (err) {
+    showError('Pendaftaran tidak dapat dihantar. Semak sambungan internet dan cuba lagi.');
+  } finally {
+    sending = false;
+    $('submit').disabled = false;
+    $('submit').textContent = 'Hantar Pendaftaran';
+  }
+});
+
+function done(id, d) {
+  $('form').hidden = true;
+  $('about').hidden = true;
+  $('done').hidden = false;
+  $('ref').textContent = id;
+  $('doneText').textContent = 'Terima kasih, ' + d.parent_name + '. Kami akan menghubungi anda di ' + d.phone + ' untuk mengesahkan jadual dan yuran.';
+  if (CONFIG.whatsapp) {
+    const msg = 'Salam, saya ' + d.parent_name + ' (rujukan ' + id + '). Saya telah mendaftar untuk ' +
+      d.children.map((k) => k.name + ' (' + k.level + ')').join(', ') + '.';
+    $('wa').href = 'https://wa.me/' + CONFIG.whatsapp.replace(/\D/g, '') + '?text=' + encodeURIComponent(msg);
+  } else {
+    $('wa').hidden = true;
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+$('again').addEventListener('click', () => {
+  $('form').reset();
+  $('children').innerHTML = '';
+  addChild();
+  $('form').hidden = false;
+  $('about').hidden = false;
+  $('done').hidden = true;
+  window.scrollTo({ top: 0 });
+});
+</script>
+</body>
+</html>

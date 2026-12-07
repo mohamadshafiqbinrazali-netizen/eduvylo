@@ -1,0 +1,11 @@
+# Home Tutor registration page — static files only, separate from the main Eduvylo Worker.
+# Deploy: cd hometutor && npx wrangler deploy
+name = "eduvylo-hometutor"
+compatibility_date = "2026-10-01"
+
+[assets]
+directory = "./public"
+
+[[routes]]
+pattern = "hometutor.eduvylo.com"
+custom_domain = true
